@@ -281,6 +281,21 @@ window.DND35_TALENTI = [
     beneficio: "Puoi effettuare un attacco extra a distanza per round al tuo bonus più alto, ma tutti gli attacchi nel round subiscono -2."
   },
   {
+    id: "tiro_multiplo",
+    nome: "Tiro Multiplo",
+    tipo: "Generale",
+    guerrieroBonus: true,
+    reqText: "Des 17, Tiro Ravvicinato, Tiro Rapido, BAB +6",
+    beneficio: "Come azione standard, scaglia 2 frecce insieme (-4 a entrambe, solo un tiro per il danno di precisione). Con BAB +11 salgono a 3 frecce (-6), con BAB +16 a 4 frecce (-8).",
+    check: (ctx) => {
+      if (ctx.carTot.des < 17) return { ok: false, motivo: "Richiede Des 17" };
+      if (ctx.bab < 6) return { ok: false, motivo: "Richiede BAB +6" };
+      if (!ctx.talenti.includes("tiro_ravvicinato")) return { ok: false, motivo: "Richiede Tiro Ravvicinato" };
+      if (!ctx.talenti.includes("tiro_rapido")) return { ok: false, motivo: "Richiede Tiro Rapido" };
+      return { ok: true };
+    }
+  },
+  {
     id: "iniziativa_migliorata",
     nome: "Iniziativa Migliorata",
     tipo: "Generale",

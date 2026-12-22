@@ -510,6 +510,16 @@ function getListaBuffPG(pg, calc) {
   if (hasTal("tiro_rapido")) {
     list.push({ key: "rapido", label: "Tiro Rapido (-2 TxC, +1 att.)", txcM: 0, txcD: -2, dmgM: 0, dmgD: 0, extraTxt: " [2+ frecce]" });
   }
+  if (hasTal("tiro_multiplo")) {
+    const numFrecce = calc.bab >= 16 ? 4 : (calc.bab >= 11 ? 3 : 2);
+    const malus = -4 - (numFrecce - 2) * 2;
+    list.push({
+      key: "multiplo",
+      label: `Tiro Multiplo (${malus} TxC, ${numFrecce} frecce)`,
+      txcM: 0, txcD: malus, dmgM: 0, dmgD: 0,
+      extraTxt: ` [${numFrecce} frecce]`
+    });
+  }
   if (hasTal("tiro_preciso")) {
     list.push({ key: "preciso", label: "Tiro Preciso (no -4 mischia)", txcM: 0, txcD: 0, dmgM: 0, dmgD: 0 });
   }
