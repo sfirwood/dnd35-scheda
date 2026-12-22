@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>D&D 3.5 — Scheda Universale & Manuale</title>
+<style>
+  :root {
+    --bg: #121110;
+    --surface: #1d1b18;
+    --surface2: #282520;
+    --border: #3d372e;
+    --gold: #d4a348;
+    --gold-dim: rgba(212, 163, 72, 0.16);
+    --red: #c94a4a;
+    --green: #4ea868;
+    --blue: #4a89c9;
+    --text: #f0ebe1;
+    --muted: #9e9689;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); padding-bottom: 78px; line-height: 1.4;
+  }
+  header {
+    position: sticky; top: 0; z-index: 20; background: #171512;
+    border-bottom: 1px solid var(--border); padding: 10px 14px;
+    display: flex; gap: 8px; align-items: center; justify-content: space-between;
+  }
+  select, input, textarea {
+    background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; font-size: 14px; font-family: inherit;
+  }
+  select:focus, input:focus, textarea:focus { outline: none; border-color: var(--gold); }
+  .pg-select { flex: 1; font-weight: 700; color: var(--gold); max-width: 65%; }
+  .btn {
+    background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 11px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn-gold { background: var(--gold); color: #121110; border-color: var(--gold); }
+  .btn-red { background: rgba(201,74,74,0.2); color: #ff8080; border-color: var(--red); }
+  .btn-sm { padding: 4px 8px; font-size: 12px; }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 12px; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--gold); font-weight: 700; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  /* Griglia caratteristiche */
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat-box {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px; text-align: center;
+  }
+  .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .stat-mod { font-size: 22px; font-weight: 800; color: var(--gold); margin: 2px 0; }
+  .stat-val { font-size: 12px; color: var(--text); }
+
+  /* Combattimento hero */
+  .combat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  .kpi {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 4px; text-align: center;
+  }
+  .kpi-num { font-size: 20px; font-weight: 800; color: var(--text); }
+  .kpi-sub { font-size: 11px; color: var(--muted); }
+
+  .hp-bar-wrap { background: #2b1818; border-radius: 8px; height: 10px; overflow: hidden; margin: 8px 0; }
+  .hp-bar { background: var(--green); height: 100%; transition: width 0.2s; }
+  .hp-controls { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+
+  /* Liste interattive */
+  .row-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 6px; border-bottom: 1px solid var(--border); gap: 8px;
+  }
+  .row-item:last-child { border-bottom: none; }
+  .badge {
+    display: inline-block; padding: 2px 6px; border-radius: 5px;
+    font-size: 11px; font-weight: 700;
+  }
+  .b-class { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(212,163,72,0.4); }
+  .b-cross { background: #262523; color: var(--muted); }
+  .b-ok { background: rgba(78,168,104,0.2); color: #7ce098; }
+  .b-no { background: rgba(201,74,74,0.2); color: #ff8f8f; }
+
+  /* Semaforo Manuale */
+  .item-locked { opacity: 0.52; }
+  .item-unlocked { border-left: 3px solid var(--green); padding-left: 8px; }
+  .item-selected { border-left: 3px solid var(--gold); background: rgba(212,163,72,0.07); border-radius: 6px; }
+
+  .slot-dot {
+    width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--gold);
+    display: inline-flex; align-items: center; justify-content: center;
+    margin: 3px; cursor: pointer; font-size: 11px; font-weight: 700;
+  }
+  .slot-dot.used { background: var(--gold); color: #121110; }
+
+  /* Bottom Nav */
+  nav {
+    position: fixed; bottom: 0; left: 0; right: 0; background: #171512;
+    border-top: 1px solid var(--border); display: flex; z-index: 30;
+  }
+  nav button {
+    flex: 1; background: none; border: none; color: var(--muted);
+    padding: 10px 4px; font-size: 11px; font-weight: 600; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  nav button.active { color: var(--gold); background: rgba(212,163,72,0.08); }
+  nav button span.ico { font-size: 17px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .form-full { grid-column: 1 / -1; }
+  label.fld { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  details summary { cursor: pointer; font-size: 13px; color: var(--gold); font-weight: 600; }
+  .desc-text { font-size: 12px; color: #cfc8bc; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <select id="pgSelector" class="pg-select" onchange="cambiaPG(this.value)"></select>
+  <button class="btn btn-gold btn-sm" onclick="nuovoPG()">+ Nuovo PG</button>
+  <button class="btn btn-sm" onclick="mostraTab('config')">⚙️</button>
+</header>
+
+<div class="container">
+
+  <!-- TAB 1: SCHEDA COMBATTIMENTO & IDENTITÀ -->
+  <div id="tab-scheda" class="tab-view active">
+    <div class="card">
+      <div class="card-title">
+        <span id="headerSummary">Personaggio</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="headerSpeed" class="badge b-class">Vel 9 m</span>
+          <button class="btn btn-gold btn-sm" onclick="eseguiLevelUp()">⬆️ Level Up</button>
+        </div>
+      </div>
+      <div class="combat-row">
+        <div class="kpi"><div class="kpi-num" id="kpiCA">10</div><div class="kpi-sub">CA Totale</div></div>
+        <div class="kpi"><div class="kpi-num" id="kpiBAB">+0</div><div class="kpi-sub">BAB</div></div>
+        <div class="kpi"><div class="kpi-num" id="kpiInit">+0</div><div class="kpi-sub">Iniziativa</div></div>
+        <div class="kpi"><div class="kpi-num" id="kpiLotta">+0</div><div class="kpi-sub">Lotta</div></div>
+      </div>
+      <div style="font-size:12px; color:var(--muted); text-align:center; margin-bottom:8px;" id="caBreakdown">
+        Contatto: 10 · Sprovvista: 10
+      </div>
+
+      <!-- Punti Ferita -->
+      <div style="background:var(--surface2); padding:10px; border-radius:10px; border:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:12px; font-weight:700; color:var(--muted);">PUNTI FERITA</span>
+          <span style="font-size:18px; font-weight:800;"><span id="pfCurr">10</span> / <span id="pfMax">10</span></span>
+        </div>
+        <div class="hp-bar-wrap"><div id="hpBar" class="hp-bar" style="width:100%"></div></div>
+        <div class="hp-controls">
+          <button class="btn btn-red btn-sm" onclick="modPF(-5)">-5</button>
+          <button class="btn btn-red btn-sm" onclick="modPF(-1)">-1</button>
+          <button class="btn btn-sm" onclick="modPF(1)">+1</button>
+          <button class="btn btn-sm" onclick="modPF(5)">+5</button>
+          <button class="btn btn-gold btn-sm" onclick="riposoCompleto()">Riposo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Caratteristiche -->
+    <div class="card">
+      <div class="card-title">Caratteristiche (Base + Razza/Oggetti)</div>
+      <div class="stats-grid" id="statsGrid"></div>
+    </div>
+
+    <!-- Tiri Salvezza -->
+    <div class="card">
+      <div class="card-title">Tiri Salvezza</div>
+      <div class="combat-row" style="grid-template-columns: repeat(3, 1fr); margin-bottom:0;">
+        <div class="kpi"><div class="kpi-num" id="tsTempra">+0</div><div class="kpi-sub">Tempra (Cos)</div></div>
+        <div class="kpi"><div class="kpi-num" id="tsRiflessi">+0</div><div class="kpi-sub">Riflessi (Des)</div></div>
+        <div class="kpi"><div class="kpi-num" id="tsVolonta">+0</div><div class="kpi-sub">Volontà (Sag)</div></div>
+      </div>
+    </div>
+
+    <!-- Armi & Attacchi con Modificatori Dinamici -->
+    <div class="card">
+      <div class="card-title">
+        <span>Attacchi & Armi</span>
+        <button class="btn btn-sm btn-gold" onclick="aggiungiArma()">+ Arma</button>
+      </div>
+      <div id="modSituazionaliBox" style="background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:8px; margin-bottom:10px;">
+        <div style="font-size:11px; color:var(--muted); margin-bottom:6px; font-weight:700;">
+          MODIFICATORI ATTIVI (in base a Classe & Talenti)
+        </div>
+        <div id="buffDinamiciContainer" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px;"></div>
+        <div style="display:flex; gap:8px; align-items:center; font-size:12px; border-top:1px solid var(--border); padding-top:6px;">
+          <label style="display:flex; align-items:center; gap:4px; color:var(--muted);">
+            Extra TxC:
+            <input type="number" id="buffExtraTxc" value="0" style="width:54px; padding:4px 6px;" oninput="salvaBuffExtra()">
+          </label>
+          <label style="display:flex; align-items:center; gap:4px; color:var(--muted);">
+            Extra Danni:
+            <input type="number" id="buffExtraDmg" value="0" style="width:54px; padding:4px 6px;" oninput="salvaBuffExtra()">
+          </label>
+          <button class="btn btn-red btn-sm" style="margin-left:auto;" onclick="resetBuff()">Azzera</button>
+        </div>
+      </div>
+      <div id="listaArmi"></div>
+    </div>
+
+    <!-- Tratti Razziali & Privilegi di Classe sbloccati -->
+    <div class="card">
+      <div class="card-title">Privilegi di Classe & Tratti Razziali Attivi</div>
+      <div id="listaPrivilegi" class="desc-text"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ABILITÀ & SINERGIE -->
+  <div id="tab-abilita" class="tab-view">
+    <div class="card">
+      <div class="card-title">
+        <span>Abilità (Punti spesi: <span id="paSpesi">0</span> / <span id="paMax">0</span>)</span>
+        <label style="font-size:11px; color:var(--text); display:flex; align-items:center; gap:4px;">
+          <input type="checkbox" id="filtroAbilita" onchange="render()"> Solo classe / con gradi
+        </label>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:8px;">
+        Tetto gradi classe: <strong id="maxGradiClasse">4</strong> · Incrociata: <strong id="maxGradiCross">2</strong> · Le sinergie (+2 con ≥5 gradi) si attivano da sole.
+      </div>
+      <div id="listaAbilita"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: MANUALE TALENTI (SEMAFORO PREREQUISITI) -->
+  <div id="tab-talenti" class="tab-view">
+    <div class="card">
+      <div class="card-title">
+        <span>Talenti (<span id="countTalenti">0</span> scelti)</span>
+        <select id="filtroTalenti" onchange="render()" style="padding:4px 8px; font-size:12px;">
+          <option value="tutti">Tutti (Semaforo)</option>
+          <option value="disponibili">Solo Sbloccati</option>
+          <option value="scelti">Solo del Personaggio</option>
+          <option value="guerriero">Bonus Guerriero</option>
+        </select>
+      </div>
+      <input type="text" id="cercaTalento" autocomplete="off" placeholder="Cerca talento o effetto..." oninput="render()" style="width:100%; margin-bottom:10px;">
+      <div id="listaTalenti"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: MAGIA & RISORSE -->
+  <div id="tab-magia" class="tab-view">
+    <div class="card">
+      <div class="card-title">
+        <span>Slot Incantesimi Giornalieri</span>
+        <button class="btn btn-sm btn-gold" onclick="resetSlot()">Ripristina Slot</button>
+      </div>
+      <div id="boxSlotIncantesimi"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Grimorio / Incantesimi Conosciuti</span>
+        <button class="btn btn-sm btn-gold" onclick="aggiungiIncantesimoManuale()">+ Incantesimo</button>
+      </div>
+      <div id="noteDbIncantesimi" style="font-size:12px; color:var(--muted); margin-bottom:8px;"></div>
+      <div id="listaIncantesimiPG"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: CONFIGURAZIONE PG & BACKUP -->
+  <div id="tab-config" class="tab-view">
+    <div class="card">
+      <div class="card-title">Identità & Razza</div>
+      <div class="form-grid">
+        <label class="fld form-full">Nome Personaggio
+          <input type="text" id="cfgNome" oninput="salvaCampo('nome', this.value)">
+        </label>
+        <label class="fld">Razza
+          <select id="cfgRazza" onchange="salvaCampo('razza', this.value)"></select>
+        </label>
+        <label class="fld">Allineamento
+          <input type="text" id="cfgAllineamento" placeholder="es. Caotico Buono" oninput="salvaCampo('allineamento', this.value)">
+        </label>
+        <label class="fld">PF Massimi (totale)
+          <input type="number" id="cfgPfMax" oninput="salvaCampo('pfMax', +this.value)">
+        </label>
+        <label class="fld">Bonus CA (Armatura + Scudo + Varie)
+          <input type="number" id="cfgCaBonus" oninput="salvaCampo('caBonus', +this.value)">
+        </label>
+        <label class="fld">Penalità Armatura alla Prova
+          <input type="number" id="cfgPenArmatura" max="0" oninput="salvaCampo('penArmatura', +this.value)">
+        </label>
+        <label class="fld">Des Max da Armatura (99 = nessun limite)
+          <input type="number" id="cfgDesMax" oninput="salvaCampo('desMax', +this.value)">
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Classi & Livelli (Multiclasse automatico)</span>
+        <button class="btn btn-sm btn-gold" onclick="aggiungiClasse()">+ Classe</button>
+      </div>
+      <div id="cfgClassiList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Punteggi Base Caratteristiche</div>
+      <div class="stats-grid" id="cfgCarGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Condivisione & Backup JSON</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="esportaPG()">Esporta PG (.json)</button>
+        <label class="btn" style="cursor:pointer;">
+          Importa PG (.json)
+          <input type="file" accept=".json" style="display:none" onchange="importaPG(event)">
+        </label>
+        <button class="btn btn-red" onclick="eliminaPGCorrente()">Elimina PG</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<nav>
+  <button class="active" data-tab="scheda" onclick="mostraTab('scheda')"><span class="ico">⚔️</span>Scheda</button>
+  <button data-tab="abilita" onclick="mostraTab('abilita')"><span class="ico">🎯</span>Abilità</button>
+  <button data-tab="talenti" onclick="mostraTab('talenti')"><span class="ico">📜</span>Talenti</button>
+  <button data-tab="magia" onclick="mostraTab('magia')"><span class="ico">✨</span>Magia</button>
+  <button data-tab="config" onclick="mostraTab('config')"><span class="ico">🛠️</span>Crea/Modifica</button>
+</nav>
+
+<script src="db_regole.js"></script>
+<script src="db_talenti.js"></script>
+<script src="db_incantesimi.js"></script>
+<script>
+  window.onerror = function(msg, url, line) {
+  alert("ERRORE: " + msg + "\nRiga: " + line);
+};
+const STORAGE_KEY = "dnd35_universal_party_v1";
+const CAR_KEYS = ["for", "des", "cos", "int", "sag", "car"];
+const CAR_NOMI = { for: "FOR", des: "DES", cos: "COS", int: "INT", sag: "SAG", car: "CAR" };
+
+const TEMI_CLASSE = {
+  ranger:    { bg: "#0d1410", surface: "#142019", surface2: "#1c2c22", border: "#2f4738", gold: "#6bbf78" }, // Verde foresta
+  druido:    { bg: "#10160d", surface: "#1a2315", surface2: "#24301d", border: "#394a2d", gold: "#8ec965" }, // Verde muschio
+  barbaro:   { bg: "#160e0d", surface: "#241715", surface2: "#311f1c", border: "#4d2f2b", gold: "#e06c58" }, // Rosso sangue
+  guerriero: { bg: "#131314", surface: "#1e1f21", surface2: "#2a2b2f", border: "#41434a", gold: "#d49c54" }, // Acciaio e bronzo
+  chierico:  { bg: "#16140d", surface: "#231f14", surface2: "#302b1b", border: "#4d452b", gold: "#e6c656" }, // Oro sacro
+  paladino:  { bg: "#14151a", surface: "#1f222a", surface2: "#2b2f3b", border: "#444b5e", gold: "#f0d46c" }, // Blu reale e oro
+  mago:      { bg: "#0d1118", surface: "#141c28", surface2: "#1c2838", border: "#2d4059", gold: "#6ca6e8" }, // Blu arcano
+  stregone:  { bg: "#140e18", surface: "#201727", surface2: "#2c2036", border: "#453354", gold: "#b882eb" }, // Viola mistico
+  bardo:     { bg: "#180f14", surface: "#261820", surface2: "#34202b", border: "#523243", gold: "#e882a6" }, // Cremisi/bordeaux
+  ladro:     { bg: "#111214", surface: "#1a1c1f", surface2: "#24272b", border: "#3a3f47", gold: "#a8b0bc" }, // Grigio ombra
+  monaco:    { bg: "#16110e", surface: "#241c17", surface2: "#31261f", border: "#4c3b30", gold: "#e39c5d" }  // Ambra zen
+};
+
+function applicaTemaClasse(pg) {
+  // Prende la classe principale (quella con il livello più alto)
+  const classeTop = [...pg.classi].sort((a, b) => b.livello - a.livello)[0]?.id || "guerriero";
+  const tema = TEMI_CLASSE[classeTop] || TEMI_CLASSE.guerriero;
+  const root = document.documentElement;
+  root.style.setProperty("--bg", tema.bg);
+  root.style.setProperty("--surface", tema.surface);
+  root.style.setProperty("--surface2", tema.surface2);
+  root.style.setProperty("--border", tema.border);
+  root.style.setProperty("--gold", tema.gold);
+  root.style.setProperty("--gold-dim", tema.gold + "29");
+}
+
+let state = {
+  attivoId: null,
+  personaggi: []
+};
+
+function creaPGDefault(nome = "Nuovo Eroe") {
+  return {
+    id: "pg_" + Date.now(),
+    nome,
+    razza: "umano",
+    allineamento: "Neutrale Buono",
+    classi: [{ id: "guerriero", livello: 1 }],
+    carBase: { for: 14, des: 12, cos: 14, int: 10, sag: 10, car: 10 },
+    pfMax: 12,
+    pfCurr: 12,
+    caBonus: 4,
+    penArmatura: -2,
+    desMax: 99,
+    gradi: {},
+    talenti: [],
+    armi: [
+      { nome: "Spada Lunga", tipo: "mischia", bonusMagico: 0, danno: "1d8", critico: "19-20/x2" }
+    ],
+    slotUsati: {},
+    incantesimi: [],
+    buff: { attivi: {}, poderoso: 0, dueMani: false, extraTxc: 0, extraDmg: 0 }
+  };
+}
+
+function caricaStato() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try { state = JSON.parse(raw); } catch(e) {}
+  }
+  if (!state.personaggi || state.personaggi.length === 0) {
+    const pg = creaPGDefault("Valeros (Esempio)");
+    state.personaggi = [pg];
+    state.attivoId = pg.id;
+    salvaStato();
+  }
+  if (!state.personaggi.find(p => p.id === state.attivoId)) {
+    state.attivoId = state.personaggi[0].id;
+  }
+}
+
+function salvaStato() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function getPG() {
+  return state.personaggi.find(p => p.id === state.attivoId);
+}
+
+function mod(val) {
+  return Math.floor((val - 10) / 2);
+}
+
+function fmt(n) {
+  return n >= 0 ? `+${n}` : `${n}`;
+}
+
+function getBuff(pg) {
+  if (!pg.buff) {
+    pg.buff = { attivi: {}, poderoso: 0, dueMani: false, extraTxc: 0, extraDmg: 0 };
+  }
+  if (!pg.buff.attivi) pg.buff.attivi = {};
+  return pg.buff;
+}
+
+function toggleBuff(key) {
+  const b = getBuff(getPG());
+  b.attivi[key] = !b.attivi[key];
+  salvaStato(); render();
+}
+
+function salvaPoderoso(val) {
+  const b = getBuff(getPG());
+  b.poderoso = Math.max(0, parseInt(val) || 0);
+  salvaStato(); render();
+}
+
+function toggleDueMani() {
+  const b = getBuff(getPG());
+  b.dueMani = !b.dueMani;
+  salvaStato(); render();
+}
+
+function salvaBuffExtra() {
+  const b = getBuff(getPG());
+  b.extraTxc = parseInt(document.getElementById("buffExtraTxc").value) || 0;
+  b.extraDmg = parseInt(document.getElementById("buffExtraDmg").value) || 0;
+  salvaStato(); render();
+}
+
+function resetBuff() {
+  getPG().buff = { attivi: {}, poderoso: 0, dueMani: false, extraTxc: 0, extraDmg: 0 };
+  salvaStato(); render();
+}
+
+function getListaBuffPG(pg, calc) {
+  const livClasse = (id) => pg.classi.filter(c => c.id === id).reduce((a, b) => a + b.livello, 0);
+  const hasTal = (id) => pg.talenti.includes(id);
+
+  const list = [
+    { key: "fianch", label: "Fiancheggia (+2 mischia)", txcM: 2, txcD: 0, dmgM: 0, dmgD: 0 },
+    { key: "carica", label: "Carica (+2 mischia)", txcM: 2, txcD: 0, dmgM: 0, dmgD: 0 },
+    { key: "bened", label: "Benedizione (+1 TxC)", txcM: 1, txcD: 1, dmgM: 0, dmgD: 0 }
+  ];
+
+  if (livClasse("ranger") > 0) {
+    const bonusNP = 2 + Math.floor(livClasse("ranger") / 5) * 2;
+    list.push({ key: "nemico", label: `Nemico Prescelto (+${bonusNP} dmg)`, txcM: 0, txcD: 0, dmgM: bonusNP, dmgD: bonusNP });
+  }
+  if (livClasse("barbaro") > 0) {
+    list.push({ key: "ira", label: "Ira Barbarica (+2 TxC/+2 dmg)", txcM: 2, txcD: 0, dmgM: 2, dmgD: 0 });
+  }
+  if (livClasse("paladino") > 0) {
+    const pLiv = livClasse("paladino");
+    const cMod = Math.max(0, calc.carMod.car);
+    list.push({ key: "punire", label: `Punire il Male (+${cMod} TxC/+${pLiv} dmg)`, txcM: cMod, txcD: 0, dmgM: pLiv, dmgD: 0 });
+  }
+  if (livClasse("ladro") > 0) {
+    const dadiFurtivo = Math.ceil(livClasse("ladro") / 2);
+    list.push({ key: "furtivo", label: `Furtivo (+${dadiFurtivo}d6)`, txcM: 0, txcD: 0, dmgM: 0, dmgD: 0, extraTxt: ` +${dadiFurtivo}d6 furtivo` });
+  }
+
+  if (hasTal("tiro_ravvicinato")) {
+    list.push({ key: "ravv", label: "Tiro Ravvicinato (+1/+1 dist.)", txcM: 0, txcD: 1, dmgM: 0, dmgD: 1 });
+  }
+  if (hasTal("tiro_rapido")) {
+    list.push({ key: "rapido", label: "Tiro Rapido (-2 TxC, +1 att.)", txcM: 0, txcD: -2, dmgM: 0, dmgD: 0, extraTxt: " [2+ frecce]" });
+  }
+  if (hasTal("tiro_preciso")) {
+    list.push({ key: "preciso", label: "Tiro Preciso (no -4 mischia)", txcM: 0, txcD: 0, dmgM: 0, dmgD: 0 });
+  }
+  if (hasTal("combattere_due_armi")) {
+    list.push({ key: "duearmi", label: "Due Armi (-2 TxC)", txcM: -2, txcD: 0, dmgM: 0, dmgD: 0 });
+  }
+
+  return list;
+}
+
+function calcolaMeccaniche(pg) {
+  const R = window.DND35_REGOLE;
+  const razza = R.razze[pg.razza] || R.razze.umano;
+
+  const carTot = {};
+  const carMod = {};
+  CAR_KEYS.forEach(k => {
+    carTot[k] = (pg.carBase[k] || 10) + (razza.modCar[k] || 0);
+    carMod[k] = mod(carTot[k]);
+  });
+
+  let livTot = 0, bab = 0, tsT = 0, tsR = 0, tsV = 0;
+  let paMax = 0;
+  let isIncantatore = false;
+  let livIncantatore = 0;
+  const abilitaDiClasse = new Set();
+
+  pg.classi.forEach((cEntry, idx) => {
+    const cDef = R.classi[cEntry.id];
+    if (!cDef) return;
+    const liv = Math.max(1, cEntry.livello || 1);
+    livTot += liv;
+
+    if (cDef.bab === "alto") bab += liv;
+    else if (cDef.bab === "medio") bab += Math.floor(liv * 0.75);
+    else bab += Math.floor(liv * 0.5);
+
+    tsT += cDef.ts.tempra === "alto" ? (2 + Math.floor(liv / 2)) : Math.floor(liv / 3);
+    tsR += cDef.ts.riflessi === "alto" ? (2 + Math.floor(liv / 2)) : Math.floor(liv / 3);
+    tsV += cDef.ts.volonta === "alto" ? (2 + Math.floor(liv / 2)) : Math.floor(liv / 3);
+
+    const paLiv = Math.max(1, cDef.pa + carMod.int) + (razza.paExtraPerLiv || 0);
+    if (idx === 0) {
+      paMax += (paLiv * 4) + (razza.paExtraPrimoLiv || 0) + (paLiv * (liv - 1));
+    } else {
+      paMax += paLiv * liv;
+    }
+
+    if (cDef.incantatore) {
+      isIncantatore = true;
+      const effLiv = (cEntry.id === "paladino" || cEntry.id === "ranger") ? Math.floor(liv / 2) : liv;
+      livIncantatore = Math.max(livIncantatore, effLiv);
+    }
+
+    cDef.abilitaClasse.forEach(abId => abilitaDiClasse.add(abId));
+  });
+
+  const hasTal = (id) => pg.talenti.includes(id);
+  tsT += carMod.cos + (razza.bonusTS?.tempra || 0) + (hasTal("tempra_possente") ? 2 : 0);
+  tsR += carMod.des + (razza.bonusTS?.riflessi || 0) + (hasTal("riflessi_fulminei") ? 2 : 0);
+  tsV += carMod.sag + (razza.bonusTS?.volonta || 0) + (hasTal("volonta_di_ferro") ? 2 : 0);
+
+  const desEffettiva = Math.min(carMod.des, pg.desMax ?? 99);
+  const caTot = 10 + desEffettiva + (pg.caBonus || 0) + razza.modTaglia;
+  const caContatto = 10 + desEffettiva + razza.modTaglia;
+  const caSprovvista = 10 + (pg.caBonus || 0) + razza.modTaglia;
+  const init = carMod.des + (hasTal("iniziativa_migliorata") ? 4 : 0);
+  const lotta = bab + carMod.for + (razza.taglia === "Piccola" ? -4 : 0) + (hasTal("lottare_migliorato") ? 4 : 0);
+
+  return {
+    razza, carTot, carMod, livTot, bab, tsT, tsR, tsV, paMax,
+    caTot, caContatto, caSprovvista, init, lotta,
+    abilitaDiClasse, isIncantatore, livIncantatore
+  };
+}
+
+function render() {
+  const pg = getPG();
+  const calc = calcolaMeccaniche(pg);
+  const R = window.DND35_REGOLE;
+  applicaTemaClasse(pg);
+
+  // Selettore PG in alto
+  document.getElementById("pgSelector").innerHTML = state.personaggi.map(p =>
+    `<option value="${p.id}" ${p.id === pg.id ? "selected" : ""}>${p.nome}</option>`
+  ).join("");
+
+  // Intestazione scheda
+  const descClassi = pg.classi.map(c => `${R.classi[c.id]?.nome || c.id} ${c.livello}`).join(" / ");
+  document.getElementById("headerSummary").textContent = `${calc.razza.nome} · ${descClassi} (Liv. ${calc.livTot})`;
+  document.getElementById("headerSpeed").textContent = `Vel ${calc.razza.velocita} m`;
+
+  // KPI Combattimento
+  document.getElementById("kpiCA").textContent = calc.caTot;
+  document.getElementById("kpiBAB").textContent = fmt(calc.bab);
+  document.getElementById("kpiInit").textContent = fmt(calc.init);
+  document.getElementById("kpiLotta").textContent = fmt(calc.lotta);
+  document.getElementById("caBreakdown").textContent = `Contatto: ${calc.caContatto} · Sprovvista: ${calc.caSprovvista} · Taglia: ${calc.razza.taglia}`;
+
+  // PF
+  document.getElementById("pfCurr").textContent = pg.pfCurr;
+  document.getElementById("pfMax").textContent = pg.pfMax;
+  const perc = Math.max(0, Math.min(100, (pg.pfCurr / Math.max(1, pg.pfMax)) * 100));
+  const bar = document.getElementById("hpBar");
+  bar.style.width = perc + "%";
+  bar.style.background = perc > 50 ? "var(--green)" : (perc > 20 ? "var(--gold)" : "var(--red)");
+
+  // Griglia Caratteristiche
+  document.getElementById("statsGrid").innerHTML = CAR_KEYS.map(k => `
+    <div class="stat-box">
+      <div class="stat-lbl">${CAR_NOMI[k]}</div>
+      <div class="stat-mod">${fmt(calc.carMod[k])}</div>
+      <div class="stat-val">${calc.carTot[k]}</div>
+    </div>
+  `).join("");
+
+  // TS
+  document.getElementById("tsTempra").textContent = fmt(calc.tsT);
+  document.getElementById("tsRiflessi").textContent = fmt(calc.tsR);
+  document.getElementById("tsVolonta").textContent = fmt(calc.tsV);
+
+  // Modificatori Dinamici
+  const b = getBuff(pg);
+  const buffList = getListaBuffPG(pg, calc);
+
+  let htmlBuff = buffList.map(item => `
+    <button class="btn btn-sm ${b.attivi[item.key] ? 'btn-gold' : ''}" onclick="toggleBuff('${item.key}')">
+      ${item.label}
+    </button>
+  `).join("");
+
+  let podTxc = 0, podDmg = 0;
+  if (pg.talenti.includes("attacco_poderoso")) {
+    const podVal = Math.min(calc.bab, b.poderoso || 0);
+    podTxc = -podVal;
+    podDmg = b.dueMani ? podVal * 2 : podVal;
+    htmlBuff += `
+      <div style="display:flex; align-items:center; gap:5px; width:100%; margin-top:4px; font-size:12px;">
+        <span style="color:var(--gold); font-weight:700;">Poderoso:</span>
+        <input type="number" min="0" max="${calc.bab}" value="${podVal}" style="width:52px; padding:3px 6px;" oninput="salvaPoderoso(this.value)">
+        <button class="btn btn-sm ${b.dueMani ? 'btn-gold' : ''}" onclick="toggleDueMani()">2 mani (x2)</button>
+        <span style="color:var(--muted);">(${fmt(podTxc)} TxC / ${fmt(podDmg)} dmg)</span>
+      </div>
+    `;
+  }
+
+  document.getElementById("buffDinamiciContainer").innerHTML = htmlBuff;
+  document.getElementById("buffExtraTxc").value = b.extraTxc || 0;
+  document.getElementById("buffExtraDmg").value = b.extraDmg || 0;
+
+  let sumTxcM = b.extraTxc || 0, sumTxcD = b.extraTxc || 0;
+  let sumDmgM = b.extraDmg || 0, sumDmgD = b.extraDmg || 0;
+  let extraTags = "";
+
+  buffList.forEach(item => {
+    if (!b.attivi[item.key]) return;
+    sumTxcM += item.txcM;
+    sumTxcD += item.txcD;
+    sumDmgM += item.dmgM;
+    sumDmgD += item.dmgD;
+    if (item.extraTxt) extraTags += item.extraTxt;
+  });
+
+  // Armi
+  document.getElementById("listaArmi").innerHTML = pg.armi.map((a, i) => {
+    const isDist = a.tipo === "distanza";
+    const carAtt = isDist ? calc.carMod.des : (pg.talenti.includes("arma_accurata") && a.tipo === "leggera" ? calc.carMod.des : calc.carMod.for);
+    const txc = calc.bab + carAtt + calc.razza.modTaglia + (a.bonusMagico || 0)
+      + (pg.talenti.includes("arma_focalizzata") ? 1 : 0)
+      + (isDist ? sumTxcD : (sumTxcM + podTxc));
+    const dmgBonus = (isDist ? (a.bonusMagico || 0) : (calc.carMod.for + (a.bonusMagico || 0)))
+      + (isDist ? sumDmgD : (sumDmgM + podDmg));
+    return `
+      <div class="row-item">
+        <div>
+          <strong>${a.nome}</strong> <span class="badge b-cross">${a.tipo}</span>
+          <div style="font-size:12px; color:var(--gold);">
+            TxC: <strong>${fmt(txc)}</strong> · Danni: <strong>${a.danno}${dmgBonus !== 0 ? fmt(dmgBonus) : ""}${extraTags}</strong> (${a.critico})
+          </div>
+        </div>
+        <button class="btn btn-red btn-sm" onclick="rimuoviArma(${i})">✕</button>
+      </div>
+    `;
+  }).join("") || `<div class="desc-text">Nessuna arma inserita.</div>`;
+
+  // Privilegi & Tratti
+  let privHtml = calc.razza.tratti.map(t => `• <strong>[${calc.razza.nome}]</strong> ${t}`).join("<br>");
+  pg.classi.forEach(cEntry => {
+    const cDef = R.classi[cEntry.id];
+    if (!cDef) return;
+    Object.entries(cDef.privilegi).forEach(([livReq, testo]) => {
+      if (cEntry.livello >= +livReq) {
+        privHtml += `<br>• <strong>[${cDef.nome} ${livReq}°]</strong> ${testo}`;
+      }
+    });
+  });
+  document.getElementById("listaPrivilegi").innerHTML = privHtml;
+
+  // TAB ABILITÀ
+  const soloClasse = document.getElementById("filtroAbilita").checked;
+  let paSpesi = 0;
+  R.abilita.forEach(ab => {
+    const g = pg.gradi[ab.id] || 0;
+    paSpesi += calc.abilitaDiClasse.has(ab.id) ? g : g * 2;
+  });
+  document.getElementById("paSpesi").textContent = paSpesi;
+  document.getElementById("paMax").textContent = calc.paMax;
+  document.getElementById("maxGradiClasse").textContent = calc.livTot + 3;
+  document.getElementById("maxGradiCross").textContent = Math.floor((calc.livTot + 3) / 2);
+
+  document.getElementById("listaAbilita").innerHTML = R.abilita.map(ab => {
+    const isClasse = calc.abilitaDiClasse.has(ab.id);
+    const gradi = pg.gradi[ab.id] || 0;
+    if (soloClasse && !isClasse && gradi === 0) return "";
+
+    let bonusSin = 0;
+    R.sinergie.forEach(s => {
+      if (s.a === ab.id && (pg.gradi[s.da] || 0) >= 5) bonusSin += s.bonus;
+    });
+    const bonusRazza = calc.razza.bonusAbilita?.[ab.id] || 0;
+    const penArm = ab.penArmatura === "doppio" ? (pg.penArmatura || 0) * 2 : (ab.penArmatura ? (pg.penArmatura || 0) : 0);
+    const tot = gradi + calc.carMod[ab.car] + bonusSin + bonusRazza + penArm;
+
+    return `
+      <div class="row-item ${!isClasse ? 'item-locked' : ''}" style="opacity:${isClasse || gradi > 0 ? 1 : 0.65}">
+        <div style="flex:1;">
+          <div>
+            <strong>${ab.nome}</strong> <span style="font-size:11px; color:var(--muted);">(${CAR_NOMI[ab.car]})</span>
+            <span class="badge ${isClasse ? 'b-class' : 'b-cross'}">${isClasse ? 'Classe' : 'Incroc.'}</span>
+            ${bonusSin > 0 ? `<span class="badge b-ok">+${bonusSin} Sinergia</span>` : ''}
+          </div>
+          <details>
+            <summary>Regola uso</summary>
+            <div class="desc-text">${ab.desc}</div>
+          </details>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button class="btn btn-sm" onclick="modGrado('${ab.id}', -1)">-</button>
+          <span style="font-size:12px; min-width:34px; text-align:center;">${gradi} gr</span>
+          <button class="btn btn-sm" onclick="modGrado('${ab.id}', 1)">+</button>
+          <div style="font-size:17px; font-weight:800; color:var(--gold); min-width:36px; text-align:right;">${fmt(tot)}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  // TAB TALENTI (SEMAFORO PREREQUISITI)
+  const filtroTal = (document.getElementById("filtroTalenti").value || "tutti").trim();
+  const queryTal = (document.getElementById("cercaTalento").value || "").trim().toLowerCase();
+  document.getElementById("countTalenti").textContent = pg.talenti.length;
+
+  const ctxCheck = { ...pg, ...calc };
+  if (!window.DND35_TALENTI || !Array.isArray(window.DND35_TALENTI)) {
+    document.getElementById("listaTalenti").innerHTML = `<div class="desc-text" style="color:#ff8f8f;">db_talenti.js non caricato. Controlla che sia nella stessa cartella.</div>`;
+  } else {
+    document.getElementById("listaTalenti").innerHTML = window.DND35_TALENTI.map(t => {
+      const scelto = pg.talenti.includes(t.id);
+      const res = t.check(ctxCheck);
+
+      if (filtroTal === "disponibili" && !res.ok) return "";
+      if (filtroTal === "scelti" && !scelto) return "";
+      if (filtroTal === "guerriero" && !t.guerrieroBonus) return "";
+      if (queryTal.length > 0 && !t.nome.toLowerCase().includes(queryTal) && !t.beneficio.toLowerCase().includes(queryTal)) return "";
+
+      const clsRiga = scelto ? "item-selected" : (res.ok ? "item-unlocked" : "item-locked");
+      return `
+        <div class="row-item ${clsRiga}">
+          <div style="flex:1;">
+            <div>
+              <strong>${t.nome}</strong>
+              <span class="badge b-cross">${t.tipo}</span>
+              ${t.guerrieroBonus ? '<span class="badge b-class">Bonus Gue</span>' : ''}
+              ${scelto ? '<span class="badge b-ok">ATTIVO</span>' : ''}
+            </div>
+            <div style="font-size:11px; color:${res.ok ? '#7ce098' : '#ff8f8f'}; margin-top:2px;">
+              ${res.ok ? `Prerequisiti soddisfatti (${t.reqText})` : `Bloccato: ${res.motivo}`}
+            </div>
+            <div class="desc-text">${t.beneficio}</div>
+          </div>
+          <button class="btn btn-sm ${scelto ? 'btn-gold' : ''}" onclick="toggleTalento('${t.id}')">
+            ${scelto ? 'Rimuovi' : 'Prendi'}
+          </button>
+        </div>
+      `;
+    }).join("") || `<div class="desc-text" style="color:var(--muted);">Nessun talento trovato per questo filtro.</div>`;
+  }
+
+  // TAB MAGIA & SLOT
+  renderMagia(pg, calc);
+
+  // TAB CONFIGURAZIONE
+  document.getElementById("cfgNome").value = pg.nome;
+  document.getElementById("cfgAllineamento").value = pg.allineamento || "";
+  document.getElementById("cfgPfMax").value = pg.pfMax;
+  document.getElementById("cfgCaBonus").value = pg.caBonus;
+  document.getElementById("cfgPenArmatura").value = pg.penArmatura;
+  document.getElementById("cfgDesMax").value = pg.desMax;
+
+  document.getElementById("cfgRazza").innerHTML = Object.entries(R.razze).map(([id, r]) =>
+    `<option value="${id}" ${pg.razza === id ? "selected" : ""}>${r.nome}</option>`
+  ).join("");
+
+  document.getElementById("cfgClassiList").innerHTML = pg.classi.map((c, idx) => `
+    <div class="row-item" style="display:flex; flex-wrap:nowrap; gap:8px; align-items:center;">
+      <select onchange="aggiornaClasse(${idx}, 'id', this.value)" style="flex:1; min-width:0; width:100%; position:relative; z-index:2; min-height:38px;">
+        ${Object.entries(R.classi).map(([cid, cd]) => `<option value="${cid}" ${c.id === cid ? "selected" : ""}>${cd.nome}</option>`).join("")}
+      </select>
+      <input type="number" min="1" max="20" value="${c.livello}" style="width:64px; flex-shrink:0;" onchange="aggiornaClasse(${idx}, 'livello', +this.value)">
+      ${pg.classi.length > 1 ? `<button class="btn btn-red btn-sm" style="flex-shrink:0;" onclick="rimuoviClasse(${idx})">✕</button>` : ""}
+    </div>
+  `).join("");
+
+  document.getElementById("cfgCarGrid").innerHTML = CAR_KEYS.map(k => `
+    <label class="fld">${CAR_NOMI[k]} (Base)
+      <input type="number" min="3" max="30" value="${pg.carBase[k]}" onchange="salvaCar('${k}', +this.value)">
+    </label>
+  `).join("");
+}
+
+function renderMagia(pg, calc) {
+  const R = window.DND35_REGOLE;
+  const box = document.getElementById("boxSlotIncantesimi");
+  let html = "";
+
+  pg.classi.forEach(cEntry => {
+    const cDef = R.classi[cEntry.id];
+    if (!cDef || !cDef.slot) return;
+    const liv = Math.min(20, Math.max(1, cEntry.livello));
+    const tabSlot = cDef.slot[liv];
+    if (!tabSlot) return;
+
+    const modCar = calc.carMod[cDef.carIncantesimi] || 0;
+    html += `<div style="margin-bottom:10px;"><strong>${cDef.nome} (Liv. ${liv} · CD base ${10 + modCar} + liv)</strong>`;
+    tabSlot.forEach((baseSlot, livInc) => {
+      if (baseSlot === null || baseSlot === undefined) return;
+      const bonusCar = (livInc > 0 && modCar >= livInc) ? Math.floor((modCar - livInc) / 4) + 1 : 0;
+      const totSlot = baseSlot + bonusCar;
+      if (totSlot <= 0) return;
+
+      let dots = "";
+      for (let s = 0; s < totSlot; s++) {
+        const key = `${cEntry.id}_${livInc}_${s}`;
+        const used = !!pg.slotUsati[key];
+        dots += `<span class="slot-dot ${used ? 'used' : ''}" onclick="toggleSlot('${key}')">${livInc}</span>`;
+      }
+      html += `<div style="margin-top:4px; font-size:12px;">Livello ${livInc}: ${dots}</div>`;
+    });
+    html += `</div>`;
+  });
+
+  box.innerHTML = html || `<div class="desc-text">Nessuna classe incantatrice attiva per questo personaggio.</div>`;
+
+  const noteDb = document.getElementById("noteDbIncantesimi");
+  const container = document.getElementById("listaIncantesimiPG");
+
+  // 1. Incantesimi già nel grimorio personale
+  let htmlInc = (pg.incantesimi || []).map((inc, idx) => `
+    <div class="row-item item-selected">
+      <div>
+        <strong>${inc.nome}</strong> <span class="badge b-class">Liv. ${inc.livello}</span>
+        <div class="desc-text">${inc.desc}</div>
+      </div>
+      <button class="btn btn-red btn-sm" onclick="rimuoviIncantesimo(${idx})">✕</button>
+    </div>
+  `).join("");
+
+  // 2. Se db_incantesimi.js è caricato, mostra il catalogo filtrato per la classe del PG
+  if (window.DND35_INCANTESIMI && Array.isArray(window.DND35_INCANTESIMI)) {
+    const classiPG = pg.classi.map(c => c.id);
+    const filtrati = window.DND35_INCANTESIMI.filter(inc =>
+      classiPG.some(cid => inc.classi[cid] !== undefined)
+    );
+    noteDb.textContent = `Grimorio attivo: ${filtrati.length} incantesimi per le tue classi (tocca "+ Grimorio" per aggiungerli).`;
+
+    if (filtrati.length > 0) {
+      htmlInc += `<div style="margin-top:12px; font-size:11px; color:var(--gold); font-weight:700; text-transform:uppercase;">Catalogo Incantesimi della Classe</div>`;
+      htmlInc += filtrati.map(inc => {
+        const livStr = classiPG.filter(cid => inc.classi[cid] !== undefined).map(cid => `${R.classi[cid]?.nome || cid} ${inc.classi[cid]}`).join(" · ");
+        const giaPreso = (pg.incantesimi || []).some(p => p.nome === inc.nome);
+        return `
+          <div class="row-item ${giaPreso ? 'item-unlocked' : ''}">
+            <div style="flex:1;">
+              <div><strong>${inc.nome}</strong> <span class="badge b-cross">${inc.scuola}</span> <span class="badge b-class">${livStr}</span></div>
+              <div style="font-size:11px; color:var(--muted);">Tempo: ${inc.tempo} · TS: ${inc.ts} · RI: ${inc.ri}</div>
+              <div class="desc-text">${inc.desc}</div>
+            </div>
+            <button class="btn btn-sm ${giaPreso ? '' : 'btn-gold'}" onclick="aggiungiIncantesimoDaDb('${inc.id}')">
+              ${giaPreso ? 'Aggiunto' : '+ Grimorio'}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+  } else {
+    noteDb.textContent = "Aggiungi db_incantesimi.js nella stessa cartella per sbloccare il catalogo automatico filtrato per classe.";
+  }
+
+  container.innerHTML = htmlInc || `<div class="desc-text">Nessun incantesimo disponibile per questo personaggio.</div>`;
+}
+
+function aggiungiIncantesimoDaDb(id) {
+  const inc = (window.DND35_INCANTESIMI || []).find(i => i.id === id);
+  if (!inc) return;
+  const pg = getPG();
+  if (!pg.incantesimi) pg.incantesimi = [];
+  if (pg.incantesimi.some(p => p.nome === inc.nome)) return;
+  const liv = Math.min(...pg.classi.map(c => inc.classi[c.id] ?? 9));
+  pg.incantesimi.push({ nome: inc.nome, livello: liv, desc: inc.desc });
+  salvaStato(); render();
+}
+
+// Azioni utente
+function mostraTab(nome) {
+  document.querySelectorAll(".tab-view").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll("nav button").forEach(el => el.classList.remove("active"));
+  document.getElementById("tab-" + nome).classList.add("active");
+  document.querySelector(`nav button[data-tab="${nome}"]`).classList.add("active");
+}
+
+function cambiaPG(id) { state.attivoId = id; salvaStato(); render(); }
+
+function nuovoPG() {
+  const nome = prompt("Nome del nuovo personaggio:", "Nuovo Eroe");
+  if (!nome) return;
+  const pg = creaPGDefault(nome);
+  state.personaggi.push(pg);
+  state.attivoId = pg.id;
+  salvaStato();
+  mostraTab("config");
+  render();
+}
+
+function eliminaPGCorrente() {
+  if (state.personaggi.length <= 1) return alert("Deve rimanere almeno un personaggio.");
+  if (!confirm("Eliminare definitivamente questo personaggio?")) return;
+  state.personaggi = state.personaggi.filter(p => p.id !== state.attivoId);
+  state.attivoId = state.personaggi[0].id;
+  salvaStato();
+  render();
+}
+
+function modPF(delta) {
+  const pg = getPG();
+  pg.pfCurr = Math.min(pg.pfMax, pg.pfCurr + delta);
+  salvaStato(); render();
+}
+
+function riposoCompleto() {
+  const pg = getPG();
+  pg.pfCurr = pg.pfMax;
+  pg.slotUsati = {};
+  salvaStato(); render();
+}
+
+function modGrado(abId, delta) {
+  const pg = getPG();
+  pg.gradi[abId] = Math.max(0, (pg.gradi[abId] || 0) + delta);
+  salvaStato(); render();
+}
+
+function toggleTalento(id) {
+  const pg = getPG();
+  if (pg.talenti.includes(id)) pg.talenti = pg.talenti.filter(t => t !== id);
+  else pg.talenti.push(id);
+  salvaStato(); render();
+}
+
+function toggleSlot(key) {
+  const pg = getPG();
+  pg.slotUsati[key] = !pg.slotUsati[key];
+  salvaStato(); render();
+}
+
+function resetSlot() {
+  const pg = getPG();
+  pg.slotUsati = {};
+  salvaStato(); render();
+}
+
+function aggiungiArma() {
+  const nome = prompt("Nome arma (es. Arco Lungo Composito +1):");
+  if (!nome) return;
+  const tipo = prompt("Tipo: scrivi 'mischia', 'leggera' o 'distanza'", "mischia") || "mischia";
+  const danno = prompt("Dado danni (es. 1d8):", "1d8") || "1d8";
+  const bonusMagico = parseInt(prompt("Bonus potenziamento magico (0 se normale):", "0")) || 0;
+  getPG().armi.push({ nome, tipo, danno, bonusMagico, critico: "20/x2" });
+  salvaStato(); render();
+}
+
+function rimuoviArma(idx) {
+  getPG().armi.splice(idx, 1);
+  salvaStato(); render();
+}
+
+function aggiungiIncantesimoManuale() {
+  const nome = prompt("Nome incantesimo:");
+  if (!nome) return;
+  const livello = parseInt(prompt("Livello incantesimo (0-9):", "1")) || 0;
+  const desc = prompt("Descrizione rapida / danni / TS:", "") || "";
+  getPG().incantesimi.push({ nome, livello, desc });
+  salvaStato(); render();
+}
+
+function rimuoviIncantesimo(idx) {
+  getPG().incantesimi.splice(idx, 1);
+  salvaStato(); render();
+}
+
+function salvaCampo(campo, val) {
+  const pg = getPG();
+  pg[campo] = val;
+  if (campo === "pfMax" && pg.pfCurr > val) pg.pfCurr = val;
+  salvaStato(); render();
+}
+
+function salvaCar(k, val) {
+  getPG().carBase[k] = val;
+  salvaStato(); render();
+}
+
+function aggiungiClasse() {
+  getPG().classi.push({ id: "guerriero", livello: 1 });
+  salvaStato(); render();
+}
+
+function aggiornaClasse(idx, prop, val) {
+  getPG().classi[idx][prop] = val;
+  salvaStato(); render();
+}
+
+function rimuoviClasse(idx) {
+  getPG().classi.splice(idx, 1);
+  salvaStato(); render();
+}
+
+function eseguiLevelUp() {
+  const pg = getPG();
+  const R = window.DND35_REGOLE;
+  const calc = calcolaMeccaniche(pg);
+
+  let idxClasse = 0;
+  if (pg.classi.length > 1) {
+    const elenco = pg.classi.map((c, i) => `${i + 1}: ${R.classi[c.id].nome} (liv. ${c.livello})`).join("\n");
+    const scelta = parseInt(prompt(`In quale classe vuoi salire di livello?\n${elenco}`, "1")) - 1;
+    if (isNaN(scelta) || scelta < 0 || scelta >= pg.classi.length) return;
+    idxClasse = scelta;
+  }
+
+  const cEntry = pg.classi[idxClasse];
+  const cDef = R.classi[cEntry.id];
+  const nuovoLivTot = calc.livTot + 1;
+
+  const tiroDV = Math.floor(Math.random() * cDef.dv) + 1;
+  const gainDefault = Math.max(1, tiroDV + calc.carMod.cos);
+  const pfStr = prompt(
+    `LEVEL UP: ${cDef.nome} ${cEntry.livello} → ${cEntry.livello + 1} (Liv. Totale ${nuovoLivTot})\n\n` +
+    `Tiro Dado Vita (1d${cDef.dv}): ${tiroDV}\n` +
+    `Modificatore Costituzione: ${fmt(calc.carMod.cos)}\n\n` +
+    `Quanti PF aggiungi? (lascia il tiro o scrivi il tuo risultato):`,
+    gainDefault
+  );
+  if (pfStr === null) return;
+  const pfGain = Math.max(1, parseInt(pfStr) || gainDefault);
+
+  cEntry.livello += 1;
+  pg.pfMax += pfGain;
+  pg.pfCurr += pfGain;
+
+  let avvisi = [`+${pfGain} PF aggiunti (totale ${pg.pfMax}).`, `BAB, TS, Privilegi e Slot Incantesimi aggiornati.`];
+  if (nuovoLivTot % 3 === 0) avvisi.push("🎯 SBLOCCATO NUOVO TALENTO (vai nella tab Talenti)!");
+  if (nuovoLivTot % 4 === 0) avvisi.push("📈 +1 A UNA CARATTERISTICA (vai in Crea/Modifica)!");
+  const paLiv = Math.max(1, cDef.pa + calc.carMod.int) + (calc.razza.paExtraPerLiv || 0);
+  avvisi.push(`🎓 Hai ${paLiv} nuovi Punti Abilità da assegnare nella tab Abilità.`);
+
+  salvaStato();
+  render();
+  alert(avvisi.join("\n"));
+}
+
+function esportaPG() {
+  const pg = getPG();
+  const blob = new Blob([JSON.stringify(pg, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${pg.nome.replace(/\s+/g, "_")}_dnd35.json`;
+  a.click();
+}
+
+function importaPG(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      imported.id = "pg_" + Date.now();
+      state.personaggi.push(imported);
+      state.attivoId = imported.id;
+      salvaStato(); render();
+      alert(`Personaggio "${imported.nome}" importato!`);
+    } catch(err) {
+      alert("File JSON non valido.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+caricaStato();
+render();
+</script>
+</body>
+</html>
