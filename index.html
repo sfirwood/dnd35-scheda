@@ -1125,6 +1125,35 @@ function importaPG(ev) {
     }
   };
   reader.readAsText(file);
+
+function aggiornaIconaETitoloPG(pg) {
+  if (!pg) return;
+  const iconeClasse = {
+    ranger: "🏹", guerriero: "⚔️", mago: "🔥", stregone: "✨",
+    chierico: "🛡️", ladro: "🗡️", barbaro: "🪓", paladino: "⚜️",
+    bardo: "🎵", druido: "🌿", monaco: "👊"
+  };
+  const classePrincipale = (pg.classi && pg.classi[0]) ? pg.classi[0].id : "";
+  const simbolo = iconeClasse[classePrincipale] || "🎲";
+
+  // Aggiorna titolo scheda (usato da Chrome per il nome sulla Home)
+  document.title = pg.nome ? `${pg.nome}` : "Scheda D&D 3.5";
+
+  // Genera un'icona SVG al volo
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+    <rect width="128" height="128" rx="28" fill="#1e293b"/>
+    <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="72">${simbolo}</text>
+  </svg>`;
+  const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+
+  let link = document.querySelector("link[rel~='icon']");
+  if (!link) {
+    link = document.createElement("link");
+    link.rel = "icon";
+    document.head.appendChild(link);
+  }
+  link.href = iconUrl;
+}
 }
 
 caricaStato();
