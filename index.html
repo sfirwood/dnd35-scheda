@@ -563,8 +563,8 @@ function calcolaMeccaniche(pg) {
 
     const paLiv = Math.max(1, cDef.pa + carMod.int) + (razza.paExtraPerLiv || 0);
     if (idx === 0) {
-      paMax += (paLiv * 4) + (razza.paExtraPrimoLiv || 0) + (paLiv * (liv - 1));
-    } else {
+      paMax += (paLiv * 4) + (paLiv * (liv - 1));
+      } else {
       paMax += paLiv * liv;
     }
 
